@@ -37,6 +37,9 @@ io.on('connection', (socket) => {
     socket.on('video-action', (data) => {
         socket.broadcast.emit('sync-video', data);
     });
+    socket.on('stopMovie', () => {
+    io.emit('playForEveryone', { movieId: null, stop: true });
+});
 }); // <--- THIS was the missing bracket!
 
 const PORT = 3000;

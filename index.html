@@ -143,22 +143,25 @@
             socket.emit('syncMovie', { movieId: id, title: title });
         }
 
-        socket.on('playForEveryone', (data) => {
-            if (data.stop) {
-                document.getElementById('player-overlay').style.display = 'none';
-                document.getElementById('videoPlayer').src = '';
-            } else {
-                openOverlay(data.movieId, data.title);
-            }
-        });
-
-        function openOverlay(id, title) {
-            const overlay = document.getElementById('player-overlay');
-            const iframe = document.getElementById('videoPlayer');
-            iframe.src = `https://vidsrc.me/embed/movie?tmdb=${id}`;
-            document.getElementById('now-playing-title').innerText = "Now Playing: " + title;
-            overlay.style.display = 'flex';
-        }
+      socket.on('playForEveryone', (data) => {
+    if (data.movieId) {
+        openOverlay(data.movieId, data.title);
+    } else {
+        // This handles the "Stop" command
+        document.getElementById('player-overlay').style.display = 'none';
+        document.getElementById('videoPlayer').src = '';
+    }
+});
+       function openOverlay(id, title) {
+    const overlay = document.getElementById('player-overlay');
+    const iframe = document.getElementById('videoPlayer');
+    
+    // Using a more stable HTTPS-friendly link
+    iframe.src = `https://vidsrc.me/embed/movie?tmdb=${id}`;
+    
+    document.getElementById('now-playing-title').innerText = "Now Playing: " + title;
+    overlay.style.display = 'flex';
+}
 
         function closePlayer() {
             document.getElementById('player-overlay').style.display = 'none';
