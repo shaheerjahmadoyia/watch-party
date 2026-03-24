@@ -41,6 +41,12 @@
     </style>
 </head>
 <body>
+<div id="name-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center;">
+    <div style="background:#222; padding:30px; border-radius:15px; text-align:center; border:1px solid var(--primary);">
+        <h2 style="color:white; margin-bottom:20px;">Enter Your Name to Join</h2>
+        <input type="text" id="username-input" placeholder="Your Name..." style="padding:10px; border-radius:5px; border:none; width:200px;">
+        <button onclick="saveUsername()" style="padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer; margin-left:10px;">Join Party</button>
+    </div>
 
     <div id="main-content">
         <h1>Watch Together <span style="color:var(--primary)">.</span></h1>
@@ -75,7 +81,35 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        // Add this to your script in index.html
+window.addEventListener('message', (event) => {
+    // This catches pause/play commands from the YouTube/Video player
+    if (event.data === 'pause') {
+        socket.emit('video-action', { action: 'pause' });
+    } else if (event.data === 'play') {
+        socket.emit('video-action', { action: 'play' });
+    }
+});
+
+socket.on('sync-video', (data) => {
+    const iframe = document.getElementById('videoPlayer').contentWindow;
+    if (data.action === 'pause') {
+        iframe.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+    } else {
+        iframe.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+    }
+});
         const socket = io(); 
+        let myUsername = "Guest";
+
+function saveUsername() {
+    const input = document.getElementById('username-input');
+    if (input.value.trim() !== "") {
+        myUsername = input.value;
+        document.getElementById('name-overlay').style.display = 'none';
+        socket.emit('set-username', myUsername);
+    }
+}
         const API_KEY = 'f4764b6ce53c07d553e2d8ac621364f2'; 
 
         async function searchMovie() {
