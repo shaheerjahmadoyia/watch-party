@@ -3,55 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shaheer's Watch Party v1.0</title>
+    <title>Shaheer's Watch Party v2.0</title>
     <style>
-        :root { --primary: #e50914; --glass: rgba(255, 255, 255, 0.08); --bg: #0a0a0a; }
+        :root { --primary: #e50914; --glass: rgba(255, 255, 255, 0.1); --bg: #0a0a0a; }
+        
         body { 
             background: radial-gradient(circle at top, #1a1a1a, #050505);
             color: white; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             margin: 0; display: flex; height: 100vh; overflow: hidden;
         }
+
+        /* Glassmorphism Styles */
+        .movie-card, #chat-sidebar, #overlay-chat, #name-overlay > div {
+            background: rgba(255, 255, 255, 0.05) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
         #main-content { flex: 3; overflow-y: auto; padding: 40px; scroll-behavior: smooth; }
         h1 { font-size: 2.5rem; margin-bottom: 30px; letter-spacing: -1px; }
+        
         .search-container { margin-bottom: 40px; position: sticky; top: 0; z-index: 10; background: rgba(10,10,10,0.8); padding: 10px; border-radius: 10px; backdrop-filter: blur(10px); }
         input { padding: 15px 25px; width: 350px; border-radius: 30px; border: 1px solid #333; background: #111; color: white; font-size: 16px; outline: none; transition: 0.3s; }
         input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(229, 9, 20, 0.2); }
+        
         button.search-btn { padding: 15px 30px; background: var(--primary); color: white; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; margin-left: 10px; transition: 0.3s; }
+        
         #results { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 25px; margin-top: 20px; }
-        .movie-card { background: var(--glass); border-radius: 15px; overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .movie-card { border-radius: 15px; overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
         .movie-card:hover { transform: translateY(-12px); border-color: var(--primary); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
         .movie-card img { width: 100%; display: block; }
-        .movie-info { padding: 15px; text-align: left; }
-        .movie-info h4 { margin: 0 0 10px 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .play-btn { background: #27ae60; color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        #chat-sidebar { flex: 1; background: rgba(15, 15, 15, 0.6); backdrop-filter: blur(25px); border-left: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; padding: 20px; }
+
+        .play-btn { background: #27ae60; color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 0 10px rgba(39, 174, 96, 0.3); }
+
+        #chat-sidebar { flex: 1; display: flex; flex-direction: column; padding: 20px; }
         #chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        
         .msg { background: var(--glass); padding: 10px 15px; border-radius: 18px; font-size: 14px; align-self: flex-start; max-width: 80%; }
         .msg.me { background: var(--primary); align-self: flex-end; }
-        #chatInput { background: #111; border: 1px solid #333; color: white; padding: 15px; border-radius: 25px; outline: none; }
-       #player-overlay { 
-    display: none; position: fixed; top: 0; left: 0; 
-    width: 100%; height: 100%; background: #000; z-index: 1000; 
-    flex-direction: row; 
-}
-      #movie-area { flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
-#overlay-chat { flex: 1; background: rgba(15, 15, 15, 0.95); border-left: 1px solid #333; display: flex; flex-direction: column; transition: 0.3s; }
-#overlay-chat.hidden { display: none; }
+
+        #player-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 1000; flex-direction: row; }
+        #movie-area { flex: 3; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        #overlay-chat { flex: 1; display: flex; flex-direction: column; transition: 0.3s; }
         iframe { width: 95%; height: 85%; border-radius: 10px; }
+
+        /* Mobile Responsive Fix */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow-y: auto; }
+            #main-content { padding: 20px; flex: none; }
+            input { width: 80%; }
+            #chat-sidebar { display: none; }
+            #player-overlay { flex-direction: column; }
+            #movie-area { height: 60vh; width: 100%; }
+            #overlay-chat { height: 40vh; width: 100%; border-left: none; border-top: 1px solid #333; }
+        }
     </style>
 </head>
 <body>
-<div id="name-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center;">
-    <div style="background:#222; padding:30px; border-radius:15px; text-align:center; border:1px solid var(--primary);">
-        <h2 style="color:white; margin-bottom:20px;">Enter Your Name to Join</h2>
-        <input type="text" id="username-input" placeholder="Your Name..." style="padding:10px; border-radius:5px; border:none; width:200px;">
-        <button onclick="saveUsername()" style="padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer; margin-left:10px;">Join Party</button>
+
+    <div id="name-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center;">
+        <div style="padding:40px; border-radius:20px; text-align:center;">
+            <h2 style="margin-bottom:20px;">Enter Your Name</h2>
+            <input type="text" id="username-input" placeholder="Your name..." style="margin-bottom:20px; display:block; width:250px;">
+            <button onclick="saveUsername()" style="padding:12px 30px; background:var(--primary); color:white; border:none; border-radius:30px; cursor:pointer; font-weight:bold; width:100%;">Join Party</button>
+        </div>
     </div>
 
     <div id="main-content">
         <h1>Watch Together <span style="color:var(--primary)">.</span></h1>
         <div class="search-container">
-            <input type="text" id="movieInput" placeholder="What do you want to watch?">
+            <input type="text" id="movieInput" placeholder="Search for a movie...">
             <button class="search-btn" onclick="searchMovie()">Search</button>
         </div>
         <div id="results"></div>
@@ -59,58 +82,37 @@
 
     <div id="chat-sidebar">
         <h3 style="margin-top:0">Room Chat</h3>
-        <div id="chat-messages">
-            <div class="msg"><b>System:</b> Ready for a movie night?</div>
-        </div>
+        <div id="chat-messages"></div>
         <input type="text" id="chatInput" placeholder="Message friends..." onkeypress="handleChat(event)">
     </div>
 
-<div id="player-overlay">
-    <span class="close-overlay" onclick="closePlayer()">&times;</span>
-    <div id="movie-area">
-        <iframe id="videoPlayer" src="" allowfullscreen></iframe>
-        <p id="now-playing-title" style="color:#aaa;"></p>
-        <button onclick="toggleOverlayChat()" style="position:absolute; bottom:20px; right:20px; padding:10px; border-radius:50%; border:none; background:var(--primary); color:white; cursor:pointer;">💬</button>
+    <div id="player-overlay">
+        <div id="movie-area">
+            <button onclick="closePlayer()" style="position:absolute; top:20px; left:20px; z-index:1001; background:rgba(255,255,255,0.2); border:none; color:white; padding:10px 15px; border-radius:50%; cursor:pointer;">✕</button>
+            <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+            <p id="now-playing-title"></p>
+        </div>
+        <div id="overlay-chat">
+            <h4 style="padding:15px; margin:0; border-bottom:1px solid #333;">Party Chat</h4>
+            <div id="party-messages" style="flex:1; overflow-y:auto; padding:15px;"></div>
+            <input type="text" id="partyChatInput" placeholder="Chat..." onkeypress="handlePartyChat(event)" style="margin:15px; width:calc(100% - 60px);">
+        </div>
     </div>
-    <div id="overlay-chat">
-        <h4 style="padding:15px; margin:0; border-bottom:1px solid #333;">Live Party Chat</h4>
-        <div id="party-messages" style="flex:1; overflow-y:auto; padding:15px;"></div>
-        <input type="text" id="partyChatInput" placeholder="Chat with friends..." onkeypress="handlePartyChat(event)" style="margin:15px; width:calc(100% - 60px); background:#111; color:white; border:1px solid #333; padding:10px; border-radius:20px;">
-    </div>
-</div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // Add this to your script in index.html
-window.addEventListener('message', (event) => {
-    // This catches pause/play commands from the YouTube/Video player
-    if (event.data === 'pause') {
-        socket.emit('video-action', { action: 'pause' });
-    } else if (event.data === 'play') {
-        socket.emit('video-action', { action: 'play' });
-    }
-});
-
-socket.on('sync-video', (data) => {
-    const iframe = document.getElementById('videoPlayer').contentWindow;
-    if (data.action === 'pause') {
-        iframe.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-    } else {
-        iframe.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-    }
-});
         const socket = io(); 
+        const API_KEY = 'f4764b6ce53c07d553e2d8ac621364f2';
         let myUsername = "Guest";
 
-function saveUsername() {
-    const input = document.getElementById('username-input');
-    if (input.value.trim() !== "") {
-        myUsername = input.value;
-        document.getElementById('name-overlay').style.display = 'none';
-        socket.emit('set-username', myUsername);
-    }
-}
-        const API_KEY = 'f4764b6ce53c07d553e2d8ac621364f2'; 
+        function saveUsername() {
+            const input = document.getElementById('username-input');
+            if (input.value.trim() !== "") {
+                myUsername = input.value;
+                document.getElementById('name-overlay').style.display = 'none';
+                socket.emit('set-username', myUsername);
+            }
+        }
 
         async function searchMovie() {
             const query = document.getElementById('movieInput').value;
@@ -133,82 +135,67 @@ function saveUsername() {
                             </div>`;
                     }
                 });
-            } catch (err) { alert("Error fetching movies."); }
+            } catch (err) { console.error(err); }
         }
 
         function playMovie(id, title) {
-            // Local action
             openOverlay(id, title);
-            // Global action (Sync to friends)
             socket.emit('syncMovie', { movieId: id, title: title });
         }
 
-        // This is what happens when someone ELSE triggers a movie
-   socket.on('playForEveryone', (data) => {
-    const overlay = document.getElementById('player-overlay');
-    const iframe = document.getElementById('videoPlayer');
-
-    if (data.stop) {
-        // If the message says "stop", close the player
-        overlay.style.display = 'none';
-        iframe.src = '';
-    } else {
-        // Otherwise, play the movie
-        openOverlay(data.movieId, data.title);
-    }
-});
+        socket.on('playForEveryone', (data) => {
+            if (data.stop) {
+                document.getElementById('player-overlay').style.display = 'none';
+                document.getElementById('videoPlayer').src = '';
+            } else {
+                openOverlay(data.movieId, data.title);
+            }
+        });
 
         function openOverlay(id, title) {
             const overlay = document.getElementById('player-overlay');
             const iframe = document.getElementById('videoPlayer');
-            const titleDisplay = document.getElementById('now-playing-title');
             iframe.src = `https://vidsrc.me/embed/movie?tmdb=${id}`;
-            titleDisplay.innerText = "Now Playing: " + title;
+            document.getElementById('now-playing-title').innerText = "Now Playing: " + title;
             overlay.style.display = 'flex';
         }
 
-function closePlayer() {
-    // Hide it for YOU
-    document.getElementById('player-overlay').style.display = 'none';
-    document.getElementById('videoPlayer').src = ''; 
+        function closePlayer() {
+            document.getElementById('player-overlay').style.display = 'none';
+            document.getElementById('videoPlayer').src = ''; 
+            socket.emit('stopMovie');
+        }
 
-    // Tell the server to tell EVERYONE
-    socket.emit('stopMovie');
-}
         function handleChat(e) {
             if (e.key === 'Enter') {
                 const input = document.getElementById('chatInput');
                 if (input.value.trim() !== "") {
-                    socket.emit('chatMessage', { text: input.value, user: 'Friend', id: socket.id });
+                    socket.emit('chatMessage', { text: input.value, user: myUsername, id: socket.id });
                     input.value = "";
                 }
             }
         }
-socket.on('chatMessage', (data) => {
-    const homeChat = document.getElementById('chat-messages');
-    const partyChat = document.getElementById('party-messages');
-    const isMe = data.id === socket.id;
-    const msgHTML = `<div class="msg ${isMe ? 'me' : ''}"><b>${isMe ? 'Me' : data.user}:</b> ${data.text}</div>`;
-    
-    if(homeChat) homeChat.innerHTML += msgHTML;
-    if(partyChat) partyChat.innerHTML += msgHTML;
 
-    if(homeChat) homeChat.scrollTop = homeChat.scrollHeight;
-    if(partyChat) partyChat.scrollTop = partyChat.scrollHeight;
-});
-        function toggleOverlayChat() {
-    document.getElementById('overlay-chat').classList.toggle('hidden');
-}
-
-function handlePartyChat(e) {
-    if (e.key === 'Enter') {
-        const input = document.getElementById('partyChatInput');
-        if (input.value.trim() !== "") {
-            socket.emit('chatMessage', { text: input.value, user: 'Friend', id: socket.id });
-            input.value = "";
+        function handlePartyChat(e) {
+            if (e.key === 'Enter') {
+                const input = document.getElementById('partyChatInput');
+                if (input.value.trim() !== "") {
+                    socket.emit('chatMessage', { text: input.value, user: myUsername, id: socket.id });
+                    input.value = "";
+                }
+            }
         }
-    }
-}
+
+        socket.on('chatMessage', (data) => {
+            const homeChat = document.getElementById('chat-messages');
+            const partyChat = document.getElementById('party-messages');
+            const isMe = data.id === socket.id;
+            const msgHTML = `<div class="msg ${isMe ? 'me' : ''}"><b>${isMe ? 'Me' : data.user}:</b> ${data.text}</div>`;
+            if(homeChat) homeChat.innerHTML += msgHTML;
+            if(partyChat) partyChat.innerHTML += msgHTML;
+            if(homeChat) homeChat.scrollTop = homeChat.scrollHeight;
+            if(partyChat) partyChat.scrollTop = partyChat.scrollHeight;
+        });
     </script>
 </body>
 </html>
